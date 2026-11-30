@@ -1,6 +1,6 @@
 """Recorta los cuatro íconos de sonido y música de la lámina de Flavio.
 
-La lámina (recursos-fv/graficos/iconos/sonido-musica.webp) trae en una cuadrícula de 2x2:
+La lámina (recursos-fv/graficos/iconos/sonido-musica.png) trae en una cuadrícula de 2x2:
 sonido, sonido tachado, música y música tachada. Ya viene con transparencia; por si queda
 algún resto del fondo blanco, lo casi blanco también se vuelve transparente (ningún ícono usa
 blanco: son naranja, marrón, rojo y contorno negro).
@@ -11,7 +11,7 @@ Necesita:  pip install pillow numpy
 import numpy as np
 from PIL import Image
 
-SOURCE = 'recursos-fv/graficos/iconos/sonido-musica.webp'
+SOURCE = 'recursos-fv/graficos/iconos/sonido-musica.png'
 TARGET = 'src/assets/images/shared'
 SIZE = 128  # se ven a 28-32 px: el doble y algo para pantallas densas
 # Cuadrante (columna, fila) → nombre

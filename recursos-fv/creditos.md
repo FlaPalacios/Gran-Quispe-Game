@@ -86,7 +86,7 @@ para que el bucle no tenga hueco. El volumen de cada pista va en la tabla `MUSIC
 
 ## Íconos de sonido y música
 
-`icono-sonido`, `icono-sonido-off`, `icono-musica` e `icono-musica-off` en `src/assets/images/shared/`, hechos por Flavio con IA de imágenes (lámina en `recursos-fv/graficos/iconos/sonido-musica.webp`, recortada con `recursos-fv/scripts/recortar-iconos-sonido.py`). Propios.
+`icono-sonido`, `icono-sonido-off`, `icono-musica` e `icono-musica-off` en `src/assets/images/shared/`, hechos por Flavio con IA de imágenes (lámina en `recursos-fv/graficos/iconos/sonido-musica.png`, recortada con `recursos-fv/scripts/recortar-iconos-sonido.py`). Propios.
 
 ## Íconos de contacto
 
