@@ -14,6 +14,9 @@ vi.mock('./audio.js', () => ({
   sfxDuration: () => 500,
   voiceDuration: () => 1000,
 }));
+// La música encendida, salvo donde un test la apaga
+const prefs = { music: true };
+vi.mock('./preferences.js', () => ({ getPreference: (key) => prefs[key] }));
 
 const dieValue = (d) => (d - 1) / 6;
 const rngFrom = (...values) => () => values.shift() ?? 0;
@@ -149,6 +152,7 @@ describe('momentSounds', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
+    prefs.music = true;
   });
   afterEach(() => vi.useRealTimers());
 
@@ -191,10 +195,23 @@ describe('momentSounds', () => {
     expect(voices()).toEqual([]);
   });
 
-  it('al ganar entra la cumbia y después la cerveza, aunque se cierre el mensaje', () => {
+  it('con la música apagada, "¡Tomaaas!" no suena: es música', () => {
+    prefs.music = false;
+    const moment = momentSounds(doubted([3, 1], { mode: 'penalty', penaltyText: 'Un trago' }));
+    moment.headline();
+    expect(moment.loss(700)).toBe(700);
+    vi.advanceTimersByTime(2000);
+    expect(sounds()).toEqual(['caught']);
+    expect(hushMusic).not.toHaveBeenCalled();
+  });
+
+  const wonGame = () => {
     const start = createGame({ config: { mode: 'lives', lives: 1 }, players: PLAYERS.slice(0, 2) }, { rng: rngFrom(0) });
-    const won = act(act(roll(start, 'ana', [3, 1]), 'CALL', 'ana', 65), 'DOUBT', 'beto');
-    const moment = momentSounds(won);
+    return act(act(roll(start, 'ana', [3, 1]), 'CALL', 'ana', 65), 'DOUBT', 'beto');
+  };
+
+  it('al ganar con música suena solo la del ganador', () => {
+    const moment = momentSounds(wonGame());
     // Quedar fuera: primero el golpe y, al terminar, el de eliminado
     expect(moment.loss(0)).toBe(1000);
     vi.advanceTimersByTime(499);
@@ -202,9 +219,18 @@ describe('momentSounds', () => {
     vi.advanceTimersByTime(1);
     expect(sounds()).toEqual(['lossHit', 'eliminated']);
     moment.win();
-    moment.stop();
     expect(setMusicOverride).toHaveBeenCalledWith('winner');
+    vi.advanceTimersByTime(5000);
+    expect(sounds()).toEqual(['lossHit', 'eliminated']);
+  });
+
+  it('al ganar sin música se destapa la cerveza, aunque se cierre el mensaje', () => {
+    prefs.music = false;
+    const moment = momentSounds(wonGame());
+    moment.win();
+    moment.stop();
     vi.advanceTimersByTime(1000);
-    expect(sounds()).toEqual(['lossHit', 'eliminated', 'cheer']);
+    expect(sounds()).toEqual(['cheer']);
+    expect(setMusicOverride).not.toHaveBeenCalledWith('winner');
   });
 });

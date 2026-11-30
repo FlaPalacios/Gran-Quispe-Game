@@ -6,6 +6,7 @@ import { QUISPE } from '../engine/dice.js';
 import { PHASES, RESULTS, getLastCall } from '../engine/rules.js';
 import { hushMusic, playSfx, playVoice, preloadVoices, setMusicOverride, sfxDuration, voiceDuration } from './audio.js';
 import { characterIndexFor } from './characters.js';
+import { getPreference } from './preferences.js';
 import { roundSounds, roundVoice } from './reaction.js';
 
 // El sonido de sacudir dura más que una sacudida: no se reinicia antes de este tiempo
@@ -14,7 +15,7 @@ const SHAKE_SOUND_EVERY_MS = 550;
 const VOICE_GAP_MS = 150;
 // Lo que se espera de un sonido que todavía no terminó de bajar
 const UNKNOWN_SOUND_MS = 1200;
-// Al ganar, la cumbia arranca y enseguida se destapa la cerveza
+// Al ganar sin música, la cerveza se destapa un momento después del mensaje
 const CHEER_DELAY_MS = 700;
 // "Te equivocaste" tiene dos grabaciones: se van turnando
 const WRONG_DOUBT = ['wrongDoubt', 'wrongDoubtSlap'];
@@ -117,18 +118,24 @@ export function momentSounds(game) {
     // aparecer; si con eso quedó fuera, enseguida suena el de quedar fuera
     loss(hitMs) {
       stop();
+      // "¡Tomaaas!" cuenta como música: con la música apagada, el castigo no suena
+      const hit = sounds.hit === 'penalty' && !getPreference('music') ? null : sounds.hit;
       at(hitMs, () => {
-        playSfx(sounds.hit);
-        if (sounds.hit === 'penalty') hushMusic(lengthOf('penalty'));
+        if (hit) playSfx(hit);
+        if (hit === 'penalty') hushMusic(lengthOf('penalty'));
       });
-      const hitEnds = hitMs + lengthOf(sounds.hit);
+      const hitEnds = hitMs + (hit ? lengthOf(hit) : 0);
       if (!sounds.eliminated) return hitEnds;
       at(hitEnds, () => playSfx('eliminated'));
       return hitEnds + lengthOf('eliminated');
     },
+    // Con la música puesta suena la del ganador; si está apagada, se destapa la cerveza
     win() {
       stop();
-      setMusicOverride('winner');
+      if (getPreference('music')) {
+        setMusicOverride('winner');
+        return 0;
+      }
       // Sin cancelar: si se toca para cerrar, la cerveza igual se destapa
       setTimeout(() => playSfx('cheer'), CHEER_DELAY_MS);
       return CHEER_DELAY_MS + lengthOf('cheer');

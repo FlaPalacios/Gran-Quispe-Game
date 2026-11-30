@@ -171,6 +171,11 @@ p {
   line-height: 1;
 }
 
+.btn--icon img {
+  width: 72%;
+  height: auto;
+}
+
 /* ---------- Piezas comunes ---------- */
 
 /* Tarjetas de la configuración: madera sobre los tablones del fondo */
@@ -250,6 +255,8 @@ p {
 }
 
 .menu__corner {
+  display: flex;
+  gap: 8px;
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
   right: 16px;
@@ -988,7 +995,17 @@ p {
 
 .hud__top-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 0.5rem;
+}
+
+/* En celular angosto y en línea (con el botón de stickers) no cabe todo: el nombre del modo
+   se corta antes que los botones */
+.hud__top .pill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .player__name {

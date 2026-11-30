@@ -5,6 +5,8 @@
   "menu.continue": "Continuar partida",
   "sound.mute": "Silenciar",
   "sound.unmute": "Activar sonido",
+  "music.mute": "Quitar la música",
+  "music.unmute": "Poner la música",
   "setup.title": "Nueva partida",
   "setup.back": "Volver",
   "setup.mode": "Modo de juego",

@@ -10,7 +10,7 @@ import { hasText, t } from '../i18n/index.js';
 import { PressureClock } from './PressureClock.js';
 import { ReactionPicker } from './Reactions.js';
 import { RollButton } from './RollButton.js';
-import { SoundToggle } from './SoundToggle.js';
+import { MusicToggle, SoundToggle } from './SoundToggle.js';
 import { h } from './dom.js';
 import { formatCall, lossUnit, modeName, penaltyWord, playerName } from './format.js';
 
@@ -48,6 +48,7 @@ export function GameHud({
         { class: 'hud__top-actions' },
         // Solo en línea: en un mismo celular no hay a quién mandarle un sticker
         reactions && ReactionPicker(reactions),
+        MusicToggle({ onChange: onRefresh }),
         SoundToggle({ onChange: onRefresh }),
         h('button', { class: 'btn btn--light btn--small', onClick: onExit }, t('game.exit')),
       ),

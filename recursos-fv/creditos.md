@@ -84,6 +84,10 @@ para que el bucle no tenga hueco. El volumen de cada pista va en la tabla `MUSIC
 | `musica-partida` | Hecha por Flavio con ElevenLabs Music (70 bpm) | Según el plan de ElevenLabs: revisar antes de publicar o aceptar donaciones |
 | `musica-ganador` | "granqsuipeganador": versión corta de la cumbia del ganador, con arreglos de Flavio en FL Studio 21 | Según la herramienta con que se generó la cumbia original: revisar antes de publicar o aceptar donaciones |
 
+## Íconos de sonido y música
+
+`icono-sonido`, `icono-sonido-off`, `icono-musica` e `icono-musica-off` en `src/assets/images/shared/`, hechos por Flavio con IA de imágenes (lámina en `recursos-fv/graficos/iconos/sonido-musica.webp`, recortada con `recursos-fv/scripts/recortar-iconos-sonido.py`). Propios.
+
 ## Íconos de contacto
 
 `images/shared/icono-gmail.webp` e `icono-instagram.webp`: los íconos blancos que pasó Flavio (`recursos-fv/graficos/iconos/`), recortados y reducidos a 96 px.
