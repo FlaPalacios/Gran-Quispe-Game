@@ -3,7 +3,7 @@
 // el azar se inyecta (ctx.rng) para poder testear y, a futuro, correrlo en el servidor.
 import { CHOLADA_REASONS, PHASES, RESULTS, SCENARIOS } from './constants.js';
 import { QUISPE, compareCalls, isValidCall, isWrittenCall, readDice, rollDice } from './dice.js';
-import { DEFAULT_LIVES, MAX_LIVES, MIN_LIVES, getMode } from './modes.js';
+import { DEFAULT_LIVES, MAX_LIVES, MIN_LIVES, getMode, scoreOf } from './modes.js';
 import { lossCost, resolveVariants, revealsDice } from './variants.js';
 
 export { CHOLADA_REASONS, PHASES, RESULTS, SCENARIOS };
@@ -115,9 +115,12 @@ export function canSpy(state, playerId) {
   return Boolean(state.config.variants.spyWildcard?.enabled) && !state.players.find((p) => p.id === playerId).spyUsed;
 }
 
-// Duelo final: con dos jugadores en pie, la próxima ronda perdida elimina
+// Duelo final: con dos jugadores en pie, la próxima ronda perdida elimina. No en el modo
+// castigo, que no termina nunca.
 export function isFinalDuel(state) {
-  return Boolean(state.config.variants.finalDuel?.enabled) && getActivePlayers(state).length === 2;
+  return (
+    state.config.mode !== 'penalty' && Boolean(state.config.variants.finalDuel?.enabled) && getActivePlayers(state).length === 2
+  );
 }
 
 // Lo que un jugador puede saber del estado (modo online: a cada celular se le manda solo
@@ -276,9 +279,9 @@ function endRound(state, result) {
   const fullResult = {
     ...result,
     cost,
-    // Vidas o letras que tenía antes de perder: el costo puede recortarse en el tope (no se
-    // baja de 0 vidas ni se pasa de 6 letras), así que no se deduce restando
-    scoreBefore: state.config.mode === 'lives' ? loser.lives : loser.letters,
+    // Vidas, letras o castigos que tenía antes de perder: el costo puede recortarse en el
+    // tope (no se baja de 0 vidas ni se pasa de 6 letras), así que no se deduce restando
+    scoreBefore: scoreOf(state.config.mode, loser),
     revealed,
     duel,
     // Sin destape, los dados no se publican en el resultado (siguen en round.dice)

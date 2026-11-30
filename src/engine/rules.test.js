@@ -392,10 +392,18 @@ describe('modos y fin de partida', () => {
     expect(s.winnerId).toBe('beto');
   });
 
-  it('Castigo personalizado: el resultado lleva el texto del castigo', () => {
+  it('Castigo personalizado: el resultado lleva el texto del castigo y suma castigos', () => {
     const s = loseOwnRound(newGame({ mode: 'penalty', penaltyText: 'Cuenta un secreto' }), 'ana');
     expect(s.round.result.penaltyText).toBe('Cuenta un secreto');
-    expect(s.players[0].letters).toBe(1);
+    expect(s.round.result.scoreBefore).toBe(0);
+    expect(s.players[0].penalties).toBe(1);
+  });
+
+  it('Castigo personalizado no termina nunca, ni con el duelo final', () => {
+    let s = newGame({ mode: 'penalty', players: PLAYERS.slice(0, 2), variants: { finalDuel: { enabled: true } } });
+    for (let i = 0; i < 10; i++) s = act(loseOwnRound(s, 'ana'), 'NEXT_ROUND');
+    expect(s.players[0]).toMatchObject({ penalties: 10, eliminated: false });
+    expect(s.phase).toBe(PHASES.ROLL);
   });
 
   it('la partida también puede terminar por Cholada o por creer un Quispe', () => {

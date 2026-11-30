@@ -9,10 +9,10 @@ import { avatarFor } from '../app/characters.js';
 import { LETTERS } from '../engine/modes.js';
 import { hasText, t } from '../i18n/index.js';
 import { h } from './dom.js';
-import { lossUnit } from './format.js';
+import { lossUnit, penaltyWord } from './format.js';
 
 // Lo que dura cada mensaje en pantalla si nadie toca y sus sonidos no piden más
-const BEAT_MS = { headline: 1900, loss: 2100, win: 2600 };
+const BEAT_MS = { headline: 1900, loss: 2100 };
 // Respiro entre el último sonido de un mensaje y el siguiente mensaje
 const AFTER_SOUND_MS = 250;
 const LEAVE_MS = 250;
@@ -70,6 +70,7 @@ function headlineBeat({ key, params, tone, reason }) {
 }
 
 function lossBeat(loss, mode) {
+  if (loss.penalty) return penaltyBeat(loss);
   const cost = loss.lives ? loss.before - loss.after : loss.after - loss.before;
   const line = loss.eliminated
     ? t(`moment.out.${loss.self ? 'self' : 'other'}`, { name: loss.name })
@@ -83,32 +84,70 @@ function lossBeat(loss, mode) {
     lossMarks(loss),
     h('p', { class: 'moment__sub' }, line),
     loss.eliminated && loss.duel && h('p', { class: 'moment__note' }, t('moment.out.duel')),
-    loss.penaltyText && h('p', { class: 'moment__note' }, t('result.penalty', { text: loss.penaltyText })),
   );
 }
 
-function winBeat(win) {
+// Modo castigo: el nombre y el castigo, que cae como un sello mientras suena "¡Tomaaas!"
+function penaltyBeat(loss) {
+  const avatar = avatarFor(loss.playerIndex);
+  return h(
+    'div',
+    { class: 'moment__beat moment__loss', style: `--golpe: ${HIT_MS}ms` },
+    avatar && h('img', { class: 'moment__avatar', src: avatar, alt: '', width: '96', height: '96' }),
+    h('p', { class: 'moment__name' }, loss.name),
+    h('p', { class: 'moment__penalty' }, penaltyWord(loss.penaltyText)),
+  );
+}
+
+// Quién ganó, arriba, y los botones para seguir, abajo: en medio queda a la vista la mesa
+function winBeat(win, { onMenu, onPlayAgain }) {
   const avatar = avatarFor(win.playerIndex);
   const key = `moment.win.${win.self ? 'self' : 'other'}`;
   return h(
     'div',
-    { class: 'moment__beat moment--win' },
-    avatar && h('img', { class: 'moment__avatar', src: avatar, alt: '', width: '96', height: '96' }),
-    h('p', { class: 'moment__title' }, t(key, { name: win.name })),
-    h('p', { class: 'moment__sub' }, t(`${key}.sub`)),
+    { class: 'moment__winner' },
+    h(
+      'div',
+      { class: 'moment__beat moment--win' },
+      avatar && h('img', { class: 'moment__avatar', src: avatar, alt: '', width: '96', height: '96' }),
+      h('p', { class: 'moment__title' }, t(key, { name: win.name })),
+      h('p', { class: 'moment__sub' }, t(`${key}.sub`)),
+    ),
+    // En línea, volver a jugar lo decide solo quien creó la sala (a los demás no les llega)
+    h(
+      'div',
+      { class: 'moment__actions' },
+      h('button', { class: 'btn btn--light btn--big', onClick: onMenu }, t('gameover.menu')),
+      onPlayAgain && h('button', { class: 'btn btn--primary btn--big', onClick: onPlayAgain }, t('gameover.again')),
+    ),
   );
 }
 
-// Muestra el momento y devuelve { close } para cerrarlo si la partida sigue antes de tiempo.
-// `sounds` (opcional) es el de momentSounds: se le avisa cada mensaje y dice cuánto suena.
-export function showRoundMoment(moment, mode, sounds = null) {
+// El hueco del velo sobre la mesa y los dados: lo único que no se difumina al ganar
+function placeFocus(veil, rect) {
+  if (!rect) return;
+  const mask = `radial-gradient(ellipse ${rect.width * 0.5}px ${rect.height * 0.6}px at ${rect.x}px ${rect.y}px, transparent 75%, #000 100%)`;
+  veil.style.webkitMaskImage = mask;
+  veil.style.maskImage = mask;
+}
+
+/**
+ * Muestra el momento y devuelve { close } para cerrarlo si la partida sigue antes de tiempo.
+ * @param sounds el de momentSounds (opcional): se le avisa cada mensaje y dice cuánto suena
+ * @param winner al terminar la partida: `onMenu` y `onPlayAgain` (o null) para sus botones, y
+ *   `focus()`, que da el rectángulo de la mesa en la ventana. El mensaje del ganador se queda
+ *   hasta que se elige un botón.
+ */
+export function showRoundMoment(moment, mode, sounds = null, winner = {}) {
   const beats = [
     ['headline', headlineBeat(moment.headline)],
     ['loss', lossBeat(moment.loss, mode)],
-    moment.win && ['win', winBeat(moment.win)],
+    moment.win && ['win', winBeat(moment.win, winner)],
   ].filter(Boolean);
 
   const overlay = h('div', { class: 'moment', role: 'status', 'aria-live': 'assertive' });
+  const veil = h('div', { class: 'moment__veil' });
+  const refocus = () => placeFocus(veil, winner.focus?.());
   let index = -1;
   let timer = null;
   let closed = false;
@@ -120,6 +159,13 @@ export function showRoundMoment(moment, mode, sounds = null) {
     const [name, beat] = beats[index];
     overlay.replaceChildren(beat);
     const soundMs = sounds?.[name](HIT_MS) ?? 0;
+    if (name === 'win') {
+      overlay.classList.add('moment--winner');
+      overlay.prepend(veil);
+      refocus();
+      addEventListener('resize', refocus);
+      return;
+    }
     timer = setTimeout(next, Math.max(BEAT_MS[name], soundMs + AFTER_SOUND_MS));
   }
 
@@ -127,12 +173,14 @@ export function showRoundMoment(moment, mode, sounds = null) {
     if (closed) return;
     closed = true;
     clearTimeout(timer);
+    removeEventListener('resize', refocus);
     sounds?.stop();
     overlay.classList.add('is-leaving');
     setTimeout(() => overlay.remove(), LEAVE_MS);
   }
 
-  overlay.addEventListener('click', next);
+  // Un toque pasa al mensaje siguiente; el del ganador solo se deja con sus botones
+  overlay.addEventListener('click', () => beats[index]?.[0] !== 'win' && next());
   document.body.append(overlay);
   next();
   return { close };

@@ -44,6 +44,8 @@ describe('roundMoment', () => {
     expect(letters).toMatchObject({ playerId: 'ana', lives: false, before: 0, after: 1, eliminated: false });
     const lives = roundMoment(caught({ mode: 'lives', lives: 3 }), 'ana').loss;
     expect(lives).toMatchObject({ lives: true, before: 3, after: 2, self: true });
+    const penalty = roundMoment(caught({ mode: 'penalty', penaltyText: '' }), null).loss;
+    expect(penalty).toMatchObject({ penalty: true, before: 0, after: 1, eliminated: false, penaltyText: null });
   });
 
   it('si el costo choca con el tope, solo se anima lo que de verdad perdió', () => {

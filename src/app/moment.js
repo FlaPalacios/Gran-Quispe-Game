@@ -4,7 +4,7 @@
 // pillaste!"), en segunda para el pillado ("¡Te pillaron mintiendo!") y en tercera para los
 // demás ("¡Pillaron a Beto!"). Aquí solo se decide qué contar; el dibujo es de
 // src/ui/RoundMoment.js y los textos, de i18n.
-import { LETTERS } from '../engine/modes.js';
+import { LETTERS, scoreOf } from '../engine/modes.js';
 import { PHASES, RESULTS } from '../engine/rules.js';
 
 /**
@@ -36,8 +36,9 @@ export function roundMoment(game, viewerId) {
 
   const loser = game.players.find((p) => p.id === result.loserId);
   const index = game.players.indexOf(loser);
-  const lives = game.config.mode === 'lives';
-  const after = lives ? loser.lives : loser.letters;
+  const { mode } = game.config;
+  const lives = mode === 'lives';
+  const after = scoreOf(mode, loser);
   // Lo que tenía antes de perder la ronda, para animar solo lo que se le acaba de ir. Las
   // partidas guardadas antes de que el motor lo anotara se calculan restando el costo.
   const before =
@@ -48,6 +49,8 @@ export function roundMoment(game, viewerId) {
     name: loser.name,
     self: viewerId === loser.id,
     lives,
+    // En el modo castigo no hay marcas que animar: se muestra el castigo
+    penalty: mode === 'penalty',
     // Cuántos corazones o letras se dibujan
     max: lives ? game.config.lives : LETTERS.length,
     before,

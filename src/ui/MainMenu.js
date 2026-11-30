@@ -5,7 +5,7 @@ import { SoundToggle } from './SoundToggle.js';
 import { h } from './dom.js';
 
 // Formulario de Google para dejar una reseña (las respuestas le llegan a Flavio)
-const REVIEW_FORM_URL =
+export const REVIEW_FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSfBtfj6YqjdaPO_xjqGo15DyvepB0FS6tb7b5lQBKF_QoxndA/viewform';
 
 export function MainMenu({ canContinue, onContinue, onPlay, onOnline, onHowTo, onSettings, onAbout, onRefresh }) {

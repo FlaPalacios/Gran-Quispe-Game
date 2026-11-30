@@ -113,14 +113,18 @@ export function momentSounds(game) {
       at(voiceAt, () => playVoice(character, voice.key));
       return voiceAt + (voiceDuration(character, voice.key) ?? UNKNOWN_SOUND_MS);
     },
-    // Suena cuando el golpe cae sobre el corazón o la letra, `hitMs` después de aparecer
+    // Suena cuando el golpe cae sobre el corazón, la letra o el castigo, `hitMs` después de
+    // aparecer; si con eso quedó fuera, enseguida suena el de quedar fuera
     loss(hitMs) {
       stop();
       at(hitMs, () => {
         playSfx(sounds.hit);
         if (sounds.hit === 'penalty') hushMusic(lengthOf('penalty'));
       });
-      return hitMs + lengthOf(sounds.hit);
+      const hitEnds = hitMs + lengthOf(sounds.hit);
+      if (!sounds.eliminated) return hitEnds;
+      at(hitEnds, () => playSfx('eliminated'));
+      return hitEnds + lengthOf('eliminated');
     },
     win() {
       stop();

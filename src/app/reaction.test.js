@@ -114,18 +114,18 @@ describe('roundSounds', () => {
 
   it('el título suena según cómo terminó la ronda; el golpe, al perder', () => {
     expect(roundSounds(called([4, 3], 43))).toBe(null);
-    expect(roundSounds(act(called([3, 1], 65), 'DOUBT', 'beto'))).toEqual({ headline: 'caught', hit: 'lossHit' });
-    expect(roundSounds(act(called([6, 5], 65), 'DOUBT', 'beto'))).toEqual({ headline: 'wrongDoubt', hit: 'lossHit' });
-    expect(roundSounds(act(called([3, 1], 21), 'BELIEVE', 'beto'))).toEqual({ headline: null, hit: 'lossHit' });
+    expect(roundSounds(act(called([3, 1], 65), 'DOUBT', 'beto'))).toEqual({ headline: 'caught', hit: 'lossHit', eliminated: false });
+    expect(roundSounds(act(called([6, 5], 65), 'DOUBT', 'beto'))).toEqual({ headline: 'wrongDoubt', hit: 'lossHit', eliminated: false });
+    expect(roundSounds(act(called([3, 1], 21), 'BELIEVE', 'beto'))).toEqual({ headline: null, hit: 'lossHit', eliminated: false });
     const s = act(roll(act(called([4, 2], 62), 'BELIEVE', 'beto'), 'beto', [4, 2]), 'CALL', 'beto', 31);
     expect(roundSounds(s).headline).toBe('cholada');
   });
 
-  it('en el modo castigo suena el castigo y nadie dice su frase; quedar fuera manda', () => {
+  it('en el modo castigo suena el castigo y nadie dice su frase; quedar fuera suena tras el golpe', () => {
     const penalty = act(called([3, 1], 65, { mode: 'penalty', penaltyText: 'Un trago' }), 'DOUBT', 'beto');
-    expect(roundSounds(penalty)).toEqual({ headline: 'caught', hit: 'penalty' });
+    expect(roundSounds(penalty)).toEqual({ headline: 'caught', hit: 'penalty', eliminated: false });
     expect(roundVoice(penalty)).toBe(null);
     const out = act(called([3, 1], 65, { mode: 'lives', lives: 1 }), 'DOUBT', 'beto');
-    expect(roundSounds(out).hit).toBe('eliminated');
+    expect(roundSounds(out)).toMatchObject({ hit: 'lossHit', eliminated: true });
   });
 });

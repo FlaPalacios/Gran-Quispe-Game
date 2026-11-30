@@ -52,9 +52,11 @@ export function roundVoice(game) {
 /**
  * Qué efecto suena con cada mensaje del momento de fin de ronda (src/ui/RoundMoment.js), con
  * las claves de SFX de audio.js. `headline` entra con el título; `hit`, cuando a quien perdió se
- * le rompe el corazón o se le marca la letra. Equivocarse al desconfiar da 'wrongDoubt', que
- * gameSounds.js reparte entre sus dos grabaciones.
- * @returns {{headline: string|null, hit: string}|null} null mientras la ronda sigue en juego.
+ * le rompe el corazón, se le marca la letra o le cae el castigo, y si con eso quedó fuera
+ * (`eliminated`), enseguida suena el de quedar fuera. Equivocarse al desconfiar da
+ * 'wrongDoubt', que gameSounds.js reparte entre sus dos grabaciones.
+ * @returns {{headline: string|null, hit: string, eliminated: boolean}|null} null mientras la
+ *   ronda sigue en juego.
  */
 export function roundSounds(game) {
   const result = game?.round?.result;
@@ -67,8 +69,6 @@ export function roundSounds(game) {
     : result.type === RESULTS.CHOLADA
       ? 'cholada'
       : null; // creer un Quispe no tiene efecto propio: lo dice la voz
-  const eliminated = game.players.find((p) => p.id === result.loserId)?.eliminated;
-  // Quedar fuera manda sobre el castigo
-  const hit = eliminated ? 'eliminated' : game.config.mode === 'penalty' ? 'penalty' : 'lossHit';
-  return { headline, hit };
+  const eliminated = Boolean(game.players.find((p) => p.id === result.loserId)?.eliminated);
+  return { headline, hit: game.config.mode === 'penalty' ? 'penalty' : 'lossHit', eliminated };
 }

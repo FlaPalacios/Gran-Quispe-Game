@@ -216,8 +216,8 @@ export function setMuted(value) {
 export const MUSIC = Object.freeze({
   menu: { file: 'musica-menu', volume: 0.3 },
   game: { file: 'musica-partida', volume: 0.22 },
-  // La cumbia del ganador suena más fuerte: ya no hay voces ni efectos que tapar
-  winner: { file: 'musica-ganador', volume: 0.3 },
+  // La del ganador es corta y suena una sola vez, más fuerte: ya no hay voces que tapar
+  winner: { file: 'musica-ganador', volume: 0.5, once: true },
 });
 
 let music = null;
@@ -265,14 +265,16 @@ function syncMusic() {
   }
   const url = urlOf(wanted.file);
   if (!url) return;
-  music ??= Object.assign(new Audio(), { loop: true, preload: 'auto' });
+  music ??= Object.assign(new Audio(), { preload: 'auto' });
   if (musicFile !== wanted.file) {
     music.src = url;
     musicFile = wanted.file;
   }
   music.volume = wanted.volume;
-  // Antes del primer toque el navegador no deja sonar: se reintenta en cada toque
-  if (music.paused) music.play().catch(() => {});
+  music.loop = !wanted.once;
+  // Antes del primer toque el navegador no deja sonar: se reintenta en cada toque. La que
+  // suena una vez, al terminar, no vuelve a empezar con el siguiente toque.
+  if (music.paused && !music.ended) music.play().catch(() => {});
 }
 
 if (typeof document !== 'undefined') {

@@ -6,6 +6,7 @@ import gmailIcon from '../assets/images/shared/icono-gmail.webp';
 import instagramIcon from '../assets/images/shared/icono-instagram.webp';
 import logoUrl from '../assets/images/shared/logo.webp';
 import { t } from '../i18n/index.js';
+import { REVIEW_FORM_URL } from './MainMenu.js';
 import { card, screen } from './RulesPanel.js';
 import { h } from './dom.js';
 
@@ -50,6 +51,7 @@ export function AboutScreen({ onBack }) {
             ),
           ),
         ),
+        h('a', { class: 'menu__link about__review', href: REVIEW_FORM_URL, target: '_blank', rel: 'noopener' }, t('about.review')),
       ),
       card(
         t('about.credits'),

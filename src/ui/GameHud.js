@@ -12,7 +12,7 @@ import { ReactionPicker } from './Reactions.js';
 import { RollButton } from './RollButton.js';
 import { SoundToggle } from './SoundToggle.js';
 import { h } from './dom.js';
-import { formatCall, lossUnit, modeName, playerName } from './format.js';
+import { formatCall, lossUnit, modeName, penaltyWord, playerName } from './format.js';
 
 // callSheetOpen: con el teclado (o la hoja) abierto, el reloj se dibuja dentro de él,
 // que tapa el panel de turno. Solo puede haber uno a la vez, porque el intervalo es único.
@@ -162,7 +162,9 @@ function resultCard(game) {
   if (result.reason === CHOLADA_REASONS.INVALID_NUMBER) {
     lines.unshift(t('result.cholada.called', { call: result.call }));
   }
-  lines.push(t('result.loses', { name: loser.name, cost: result.cost, unit: lossUnit(game.config.mode, result.cost) }));
+  const penalty = game.config.mode === 'penalty';
+  // En el modo castigo no se pierde nada: se cumple el castigo (va abajo, destacado)
+  if (!penalty) lines.push(t('result.loses', { name: loser.name, cost: result.cost, unit: lossUnit(game.config.mode, result.cost) }));
   if (loser.eliminated) lines.push(t(result.duel ? 'result.eliminatedDuel' : 'result.eliminated', { name: loser.name }));
 
   return h(
@@ -171,7 +173,7 @@ function resultCard(game) {
     h('h2', { class: 'result__title' }, t(RESULT_TITLES[result.type])),
     isCholada && hasText(`result.cholada.${result.reason}`) && h('p', { class: 'result__subtitle' }, t(`result.cholada.${result.reason}`)),
     lines.map((line) => h('p', { class: 'turn-card__text' }, line)),
-    result.penaltyText && h('p', { class: 'result__penalty' }, t('result.penalty', { text: result.penaltyText })),
+    penalty && h('p', { class: 'result__penalty' }, t('result.penalty', { name: loser.name, text: penaltyWord(result.penaltyText) })),
     game.phase === PHASES.GAME_OVER && h('p', { class: 'result__winner' }, t('gameover.title', { name: playerName(game, game.winnerId) })),
   );
 }
@@ -250,7 +252,9 @@ function playerCard(game, player, index) {
       ? h('span', { class: 'player__out' }, t('player.out'))
       : game.config.mode === 'lives'
         ? h('span', { class: 'player__lives' }, t(player.lives === 1 ? 'player.life' : 'player.lives', { n: player.lives }))
-        : h(
+        : game.config.mode === 'penalty'
+          ? h('span', { class: 'player__lives' }, t(player.penalties === 1 ? 'player.penalty' : 'player.penalties', { n: player.penalties ?? 0 }))
+          : h(
             'span',
             { class: 'letters', role: 'img', 'aria-label': t('player.letters', { n: player.letters, total: LETTERS.length }) },
             [...LETTERS].map((letter, i) =>

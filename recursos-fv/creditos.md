@@ -82,7 +82,7 @@ para que el bucle no tenga hueco. El volumen de cada pista va en la tabla `MUSIC
 | --- | --- | --- |
 | `musica-menu` | "Cantina de Noche", hecha por Flavio con Suno (70 bpm) | Según el plan de Suno con que se generó: revisar antes de publicar o aceptar donaciones |
 | `musica-partida` | Hecha por Flavio con ElevenLabs Music (70 bpm) | Según el plan de ElevenLabs: revisar antes de publicar o aceptar donaciones |
-| `musica-ganador` | "Cumbia del ganador Gran Quispe", conseguida por Flavio | Según la herramienta con que se generó: revisar antes de publicar o aceptar donaciones |
+| `musica-ganador` | "granqsuipeganador": versión corta de la cumbia del ganador, con arreglos de Flavio en FL Studio 21 | Según la herramienta con que se generó la cumbia original: revisar antes de publicar o aceptar donaciones |
 
 ## Íconos de contacto
 

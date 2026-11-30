@@ -195,13 +195,16 @@ describe('momentSounds', () => {
     const start = createGame({ config: { mode: 'lives', lives: 1 }, players: PLAYERS.slice(0, 2) }, { rng: rngFrom(0) });
     const won = act(act(roll(start, 'ana', [3, 1]), 'CALL', 'ana', 65), 'DOUBT', 'beto');
     const moment = momentSounds(won);
-    moment.loss(0);
-    vi.advanceTimersByTime(0);
-    expect(sounds()).toEqual(['eliminated']);
+    // Quedar fuera: primero el golpe y, al terminar, el de eliminado
+    expect(moment.loss(0)).toBe(1000);
+    vi.advanceTimersByTime(499);
+    expect(sounds()).toEqual(['lossHit']);
+    vi.advanceTimersByTime(1);
+    expect(sounds()).toEqual(['lossHit', 'eliminated']);
     moment.win();
     moment.stop();
     expect(setMusicOverride).toHaveBeenCalledWith('winner');
     vi.advanceTimersByTime(1000);
-    expect(sounds()).toEqual(['eliminated', 'cheer']);
+    expect(sounds()).toEqual(['lossHit', 'eliminated', 'cheer']);
   });
 });

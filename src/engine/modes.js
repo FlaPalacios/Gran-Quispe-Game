@@ -19,12 +19,22 @@ const livesMode = {
   isOut: (player) => player.lives <= 0,
 };
 
+// Castigo: no termina nunca (pedido de Flavio, 2026-11-30). Cada ronda perdida muestra
+// config.penaltyText y suma lo que costó a la cuenta de castigos; nadie queda fuera.
+const penaltyMode = {
+  initPlayer: () => ({ penalties: 0 }),
+  applyLoss: (player, cost) => ({ ...player, penalties: (player.penalties ?? 0) + cost }),
+  isOut: () => false,
+};
+
 export const MODES = Object.freeze({
   classic: letterMode,
   lives: livesMode,
-  // Igual al clásico; además cada ronda perdida muestra config.penaltyText
-  penalty: letterMode,
+  penalty: penaltyMode,
 });
+
+// Lo que lleva cada jugador en su marcador según el modo: vidas, letras o castigos
+export const scoreOf = (mode, player) => (mode === 'lives' ? player.lives : mode === 'penalty' ? (player.penalties ?? 0) : player.letters);
 
 export function getMode(id) {
   const mode = MODES[id];
