@@ -1,7 +1,7 @@
 {
   "name": "gran-quispe",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.6.0",
   "description": "Gran Quispe: el juego de dados y faroleo cusqueño como aplicación web",
   "type": "module",
   "scripts": {

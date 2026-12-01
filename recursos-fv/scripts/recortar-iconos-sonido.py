@@ -19,16 +19,20 @@ ICONS = {(0, 0): 'icono-sonido', (1, 0): 'icono-sonido-off', (0, 1): 'icono-musi
 
 sheet = np.asarray(Image.open(SOURCE).convert('RGBA')).astype(np.float32)
 h, w = sheet.shape[:2]
+icons = {}
 for (col, row), name in ICONS.items():
     cell = sheet[row * h // 2:(row + 1) * h // 2, col * w // 2:(col + 1) * w // 2].copy()
     # Transparencia según cuán blanco es: blanco puro desaparece, del 200 para abajo queda
     lightest = cell[..., :3].min(axis=2)
     cell[..., 3] = np.minimum(cell[..., 3], np.clip((245 - lightest) / 45, 0, 1) * 255)
     ys, xs = np.nonzero(cell[..., 3] > 8)
-    cell = cell[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    icon = Image.fromarray(cell.astype(np.uint8), 'RGBA')
-    # Cuadrado, centrado, con un poco de aire
-    side = int(max(icon.size) * 1.06)
+    icons[(col, row)] = Image.fromarray(cell[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.uint8), 'RGBA')
+
+for (col, row), name in ICONS.items():
+    icon = icons[(col, row)]
+    # El mismo lienzo para el normal y el tachado de cada fila: la raya hace más grande al
+    # tachado y, escalado por separado, su dibujo se vería más chico al marcarlo
+    side = int(max(max(icons[(c, row)].size) for c in (0, 1)) * 1.06)
     square = Image.new('RGBA', (side, side))
     square.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
     square.resize((SIZE, SIZE), Image.LANCZOS).save(f'{TARGET}/{name}.webp', lossless=False, quality=90)

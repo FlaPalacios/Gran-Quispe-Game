@@ -224,6 +224,13 @@ describe('momentSounds', () => {
     expect(sounds()).toEqual(['lossHit', 'eliminated']);
   });
 
+  it('a quien perdió no le suena nada de ganar', () => {
+    momentSounds(wonGame(), 'ana').win();
+    vi.advanceTimersByTime(5000);
+    expect(setMusicOverride).not.toHaveBeenCalledWith('winner');
+    expect(sounds()).toEqual([]);
+  });
+
   it('al ganar sin música se destapa la cerveza, aunque se cierre el mensaje', () => {
     prefs.music = false;
     const moment = momentSounds(wonGame());

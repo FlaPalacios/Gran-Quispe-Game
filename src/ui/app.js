@@ -12,7 +12,6 @@ import { AboutScreen } from './AboutScreen.js';
 import { HowToPlay } from './HowToPlay.js';
 import { FadeIn } from './FadeIn.js';
 import { showRoundMoment } from './RoundMoment.js';
-import { tableProps } from '../scenes/shared/props.js';
 import { stopClock } from './PressureClock.js';
 import { MainMenu } from './MainMenu.js';
 import { Lobby, OnlineMenu } from './OnlineScreens.js';
@@ -104,11 +103,8 @@ export function mountApp(root, store, stage) {
     if (!before?.game || resultShown(before)) return;
     moment?.close();
     const { game } = snapshot;
-    moment = showRoundMoment(roundMoment(game, momentViewer(snapshot)), game.config.mode, momentSounds(game), {
-      ...gameOverActions(snapshot),
-      // La mesa queda sin difuminar al ganar: se mide igual que en la escena
-      focus: () => stage?.get() && tableProps(stage.get().scene),
-    });
+    const viewer = momentViewer(snapshot);
+    moment = showRoundMoment(roundMoment(game, viewer), game.config.mode, momentSounds(game, viewer), gameOverActions(snapshot));
   }
 
   // Volver a jugar o al menú al terminar la partida, desde el HUD o desde el mensaje del ganador

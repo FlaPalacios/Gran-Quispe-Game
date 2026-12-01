@@ -254,6 +254,14 @@ p {
   background: var(--color-fondo) url('../assets/images/shared/menu-fondo-vertical.webp') center top / cover no-repeat;
 }
 
+.menu__version {
+  position: absolute;
+  right: 16px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
 .menu__corner {
   display: flex;
   gap: 8px;
@@ -1588,66 +1596,97 @@ p {
   animation: letter-stamp 0.45s calc(var(--golpe) - 0.16s) cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
 }
 
-/* Al ganar: se difumina todo menos la mesa (el hueco del velo lo pone RoundMoment.js), con
-   quién ganó arriba y los botones abajo */
+/* Fin de la partida: todo difuminado, y al centro quién ganó, la tabla y los botones */
 .moment--winner {
-  place-items: stretch;
-  padding: 0;
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   cursor: default;
 }
 
-.moment__veil {
-  position: absolute;
-  inset: 0;
-  background: rgba(18, 13, 10, 0.62);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  animation: moment-in 0.5s ease-out;
-}
-
 .moment__winner {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-}
-
-.moment__winner .moment__avatar {
-  width: 72px;
-  height: 72px;
+  gap: 1.2rem;
+  width: min(100%, 30rem);
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .moment__winner .moment__title {
   font-size: clamp(2rem, 9vw, 4rem);
 }
 
+.moment--lost .moment__title {
+  color: var(--color-texto);
+}
+
+.standings {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+  animation: moment-rise 0.4s 0.3s ease-out both;
+}
+
+.standings__row {
+  display: grid;
+  grid-template-columns: 1.5rem 40px 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  border: var(--borde-grueso) solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-texto);
+  color: var(--color-fondo);
+  text-align: left;
+}
+
+.standings__row.is-winner {
+  background: var(--color-retablo-dorado);
+  box-shadow: var(--sombra-solida);
+}
+
+.standings__row.is-self {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.standings__pos {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.standings__avatar {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-borde);
+  border-radius: 50%;
+}
+
+.standings__row.is-out .standings__avatar {
+  filter: grayscale(1);
+}
+
+.standings__name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.standings__status {
+  font-size: 0.85rem;
+}
+
 .moment__actions {
   display: flex;
   gap: 0.75rem;
-  width: min(100%, 28rem);
+  width: 100%;
   animation: moment-rise 0.4s 0.6s ease-out both;
 }
 
 .moment__actions .btn {
   flex: 1;
-}
-
-/* En PC la mesa ocupa el centro de la escena: quién ganó y los botones van en la columna de
-   la derecha, donde estaba el panel de juego */
-:root[data-modo='pc'] .moment__winner {
-  position: absolute;
-  top: var(--zona-players-y);
-  left: var(--zona-play-x);
-  width: var(--zona-play-w);
-  height: calc(var(--zona-play-y) + var(--zona-play-h) - var(--zona-players-y));
-  justify-content: center;
-  gap: 2rem;
 }
 
 .moment__name {

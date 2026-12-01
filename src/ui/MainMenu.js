@@ -1,4 +1,5 @@
 // Menú principal (capa HTML/CSS sobre el canvas).
+import { version } from '../../package.json';
 import logoUrl from '../assets/images/shared/logo.webp';
 import { t } from '../i18n/index.js';
 import { MusicToggle, SoundToggle } from './SoundToggle.js';
@@ -40,5 +41,7 @@ export function MainMenu({ canContinue, onContinue, onPlay, onOnline, onHowTo, o
         h('a', { class: 'menu__link', href: REVIEW_FORM_URL, target: '_blank', rel: 'noopener' }, t('menu.review')),
       ),
     ),
+    // La versión sale de package.json: "Gran Quispe v0.6"
+    h('p', { class: 'menu__version' }, t('menu.version', { version: version.split('.').slice(0, 2).join('.') })),
   );
 }

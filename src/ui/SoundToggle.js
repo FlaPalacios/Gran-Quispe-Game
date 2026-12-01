@@ -33,14 +33,18 @@ export function SoundToggle({ onChange }) {
   });
 }
 
+// Con el sonido apagado tampoco hay música: se ve marcado aunque su preferencia siga puesta
 export function MusicToggle({ onChange }) {
-  const off = !getPreference('music');
+  const musicOn = getPreference('music');
+  const off = !musicOn || isMuted();
   return toggle({
     off,
     label: t('music.mute'),
     title: t(off ? 'music.unmute' : 'music.mute'),
     icon: off ? musicOffIcon : musicIcon,
+    // Marcado, el toque siempre pone la música: si era por el silencio, también lo quita
     onClick: () => {
+      if (off && isMuted()) setMuted(false);
       setMusicOn(off);
       onChange();
     },

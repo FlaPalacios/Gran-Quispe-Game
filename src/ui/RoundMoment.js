@@ -84,6 +84,7 @@ function lossBeat(loss, mode) {
     lossMarks(loss),
     h('p', { class: 'moment__sub' }, line),
     loss.eliminated && loss.duel && h('p', { class: 'moment__note' }, t('moment.out.duel')),
+    loss.watching && h('p', { class: 'moment__note' }, t('moment.out.watch')),
   );
 }
 
@@ -99,19 +100,37 @@ function penaltyBeat(loss) {
   );
 }
 
-// Quién ganó, arriba, y los botones para seguir, abajo: en medio queda a la vista la mesa
+// Fin de la partida: quién ganó (o "Perdiste" para quien no), la tabla de todos en orden de
+// eliminación y los botones para seguir
 function winBeat(win, { onMenu, onPlayAgain }) {
-  const avatar = avatarFor(win.playerIndex);
-  const key = `moment.win.${win.self ? 'self' : 'other'}`;
+  const key = win.lost ? 'moment.lost' : `moment.win.${win.self ? 'self' : 'other'}`;
   return h(
     'div',
     { class: 'moment__winner' },
     h(
       'div',
-      { class: 'moment__beat moment--win' },
-      avatar && h('img', { class: 'moment__avatar', src: avatar, alt: '', width: '96', height: '96' }),
+      { class: `moment__beat ${win.lost ? 'moment--lost' : 'moment--win'}` },
       h('p', { class: 'moment__title' }, t(key, { name: win.name })),
-      h('p', { class: 'moment__sub' }, t(`${key}.sub`)),
+      h('p', { class: 'moment__sub' }, t(`${key}.sub`, { name: win.name })),
+    ),
+    h(
+      'ol',
+      { class: 'standings' },
+      win.standings.map((p, i) => {
+        const avatar = avatarFor(p.playerIndex);
+        return h(
+          'li',
+          { class: `standings__row${p.winner ? ' is-winner' : ' is-out'}${p.self ? ' is-self' : ''}` },
+          h('span', { class: 'standings__pos' }, String(i + 1)),
+          avatar && h('img', { class: 'standings__avatar', src: avatar, alt: '', width: '40', height: '40' }),
+          h('span', { class: 'standings__name' }, p.name),
+          h(
+            'span',
+            { class: 'standings__status' },
+            p.winner ? t('standings.winner') : p.outRound ? t('standings.out', { n: p.outRound }) : t('standings.outShort'),
+          ),
+        );
+      }),
     ),
     // En línea, volver a jugar lo decide solo quien creó la sala (a los demás no les llega)
     h(
@@ -123,20 +142,11 @@ function winBeat(win, { onMenu, onPlayAgain }) {
   );
 }
 
-// El hueco del velo sobre la mesa y los dados: lo único que no se difumina al ganar
-function placeFocus(veil, rect) {
-  if (!rect) return;
-  const mask = `radial-gradient(ellipse ${rect.width * 0.5}px ${rect.height * 0.6}px at ${rect.x}px ${rect.y}px, transparent 75%, #000 100%)`;
-  veil.style.webkitMaskImage = mask;
-  veil.style.maskImage = mask;
-}
-
 /**
  * Muestra el momento y devuelve { close } para cerrarlo si la partida sigue antes de tiempo.
  * @param sounds el de momentSounds (opcional): se le avisa cada mensaje y dice cuánto suena
- * @param winner al terminar la partida: `onMenu` y `onPlayAgain` (o null) para sus botones, y
- *   `focus()`, que da el rectángulo de la mesa en la ventana. El mensaje del ganador se queda
- *   hasta que se elige un botón.
+ * @param winner al terminar la partida: `onMenu` y `onPlayAgain` (o null) para sus botones.
+ *   La pantalla final se queda hasta que se elige uno.
  */
 export function showRoundMoment(moment, mode, sounds = null, winner = {}) {
   const beats = [
@@ -146,8 +156,6 @@ export function showRoundMoment(moment, mode, sounds = null, winner = {}) {
   ].filter(Boolean);
 
   const overlay = h('div', { class: 'moment', role: 'status', 'aria-live': 'assertive' });
-  const veil = h('div', { class: 'moment__veil' });
-  const refocus = () => placeFocus(veil, winner.focus?.());
   let index = -1;
   let timer = null;
   let closed = false;
@@ -161,9 +169,6 @@ export function showRoundMoment(moment, mode, sounds = null, winner = {}) {
     const soundMs = sounds?.[name](HIT_MS) ?? 0;
     if (name === 'win') {
       overlay.classList.add('moment--winner');
-      overlay.prepend(veil);
-      refocus();
-      addEventListener('resize', refocus);
       return;
     }
     timer = setTimeout(next, Math.max(BEAT_MS[name], soundMs + AFTER_SOUND_MS));
@@ -173,7 +178,6 @@ export function showRoundMoment(moment, mode, sounds = null, winner = {}) {
     if (closed) return;
     closed = true;
     clearTimeout(timer);
-    removeEventListener('resize', refocus);
     sounds?.stop();
     overlay.classList.add('is-leaving');
     setTimeout(() => overlay.remove(), LEAVE_MS);

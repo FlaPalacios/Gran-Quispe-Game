@@ -90,7 +90,9 @@ export function connectGameSounds(store) {
  * sonidos, para no pasar al mensaje siguiente encima de ellos. El efecto entra con su texto y
  * la frase del personaje espera a que termine. `stop()` cancela lo que aún no sonó.
  */
-export function momentSounds(game) {
+export function momentSounds(game, viewerId = null) {
+  // Celebra quien ganó, o todos si comparten el celular (nadie es "tú")
+  const celebrate = viewerId == null || viewerId === game.winnerId;
   const sounds = roundSounds(game);
   const voice = roundVoice(game);
   let timers = [];
@@ -132,6 +134,7 @@ export function momentSounds(game) {
     // Con la música puesta suena la del ganador; si está apagada, se destapa la cerveza
     win() {
       stop();
+      if (!celebrate) return 0;
       if (getPreference('music')) {
         setMusicOverride('winner');
         return 0;

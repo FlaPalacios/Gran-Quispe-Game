@@ -271,7 +271,9 @@ function endRound(state, result) {
   const players = state.players.map((p) => {
     if (p.id !== result.loserId) return p;
     const updated = mode.applyLoss(p, cost);
-    return { ...updated, eliminated: duel || mode.isOut(updated) };
+    const eliminated = duel || mode.isOut(updated);
+    // La ronda en que quedó fuera ordena la tabla del final de la partida
+    return eliminated ? { ...updated, eliminated, outRound: state.round.number } : { ...updated, eliminated };
   });
 
   const revealed = revealsDice(variants, result);

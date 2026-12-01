@@ -57,13 +57,25 @@ export function roundMoment(game, viewerId) {
     after,
     // En el duelo final se queda fuera con vidas o letras de sobra
     eliminated: Boolean(loser.eliminated),
+    // Quedó fuera quien mira y la partida sigue: desde ahora la mira sin jugar
+    watching: Boolean(loser.eliminated) && viewerId === loser.id && game.phase !== PHASES.GAME_OVER,
     duel: Boolean(result.duel),
     penaltyText: result.penaltyText || null,
   };
 
   const win =
     game.phase === PHASES.GAME_OVER
-      ? { name: nameOf(game.winnerId), self: viewerId === game.winnerId, playerIndex: game.players.findIndex((p) => p.id === game.winnerId) }
+      ? {
+          name: nameOf(game.winnerId),
+          self: viewerId === game.winnerId,
+          // Quien mira y no ganó (en línea, o solo contra bots) ve que perdió; en un celular
+          // que se pasan varios nadie es "tú" y se celebra al ganador
+          lost: viewerId != null && viewerId !== game.winnerId,
+          // Tabla final: el ganador y después los demás, del último en quedar fuera al primero
+          standings: game.players
+            .map((p, i) => ({ name: p.name, playerIndex: i, winner: p.id === game.winnerId, outRound: p.outRound ?? null, self: p.id === viewerId }))
+            .sort((a, b) => b.winner - a.winner || (b.outRound ?? 0) - (a.outRound ?? 0)),
+        }
       : null;
 
   return { headline, loss, win };

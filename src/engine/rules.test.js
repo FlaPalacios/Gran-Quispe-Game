@@ -378,7 +378,8 @@ describe('modos y fin de partida', () => {
     for (let i = 0; i < 5; i++) s = act(loseOwnRound(s, 'ana'), 'NEXT_ROUND');
     expect(s.players[0]).toMatchObject({ letters: 5, eliminated: false });
     s = loseOwnRound(s, 'ana');
-    expect(s.players[0]).toMatchObject({ letters: 6, eliminated: true });
+    expect(s.players[0]).toMatchObject({ letters: 6, eliminated: true, outRound: 6 });
+    expect(s.players[1].outRound).toBeUndefined();
     expect(s).toMatchObject({ phase: PHASES.GAME_OVER, winnerId: 'beto', currentPlayerId: null });
     expect(() => act(s, 'NEXT_ROUND')).toThrow(GameRuleError);
   });

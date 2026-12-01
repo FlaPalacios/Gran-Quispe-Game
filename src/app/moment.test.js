@@ -60,8 +60,15 @@ describe('roundMoment', () => {
     expect(out.loss).toMatchObject({ eliminated: true, before: 1, after: 0 });
     expect(out.win).toBe(null);
     const duel = act(act(roll(newGame({ mode: 'lives', lives: 1 }, PLAYERS.slice(0, 2)), 'ana', [3, 1]), 'CALL', 'ana', 65), 'DOUBT', 'beto');
-    expect(roundMoment(duel, 'beto').win).toMatchObject({ name: 'Beto', self: true });
-    expect(roundMoment(duel, 'ana').win).toMatchObject({ name: 'Beto', self: false });
+    expect(roundMoment(duel, 'beto').win).toMatchObject({ name: 'Beto', self: true, lost: false });
+    expect(roundMoment(duel, 'ana').win).toMatchObject({ name: 'Beto', self: false, lost: true });
+    expect(roundMoment(duel, null).win.lost).toBe(false);
+    expect(roundMoment(duel, null).win.standings.map((p) => [p.name, p.winner, p.outRound])).toEqual([
+      ['Beto', true, null],
+      ['Ana', false, 1],
+    ]);
+    expect(out.loss.watching).toBe(false); // 'cata' mira, pero quien quedó fuera es Ana
+    expect(roundMoment(caught({ mode: 'lives', lives: 1 }), 'ana').loss.watching).toBe(true);
   });
 
   it('Cholada y creer un Quispe', () => {
