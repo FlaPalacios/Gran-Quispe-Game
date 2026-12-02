@@ -5,6 +5,7 @@
 // Las variantes se generan desde engine/variants.js: agregar una nueva no requiere tocar este archivo,
 // solo sus textos en i18n.
 import { setMusicOn } from '../app/audio.js';
+import { avatarFor } from '../app/characters.js';
 import { getPreference, setPreference } from '../app/preferences.js';
 import { MAX_LIVES, MIN_LIVES, DEFAULT_LIVES, MODES } from '../engine/modes.js';
 import { MAX_PLAYERS, MIN_PLAYERS, SCENARIOS } from '../engine/rules.js';
@@ -148,27 +149,54 @@ export function RulesPanel({ draft, onBack, onStart, settings = false }) {
           h(
             'div',
             { class: 'seat' },
-            h('input', {
-              class: 'input',
-              type: 'text',
-              maxlength: '16',
-              value: name,
-              placeholder: defaultName(draft.kinds[i], i),
-              'aria-label': t('setup.playerName', { n: i + 1 }),
-              // Sin volver a dibujar, para no perder el foco al escribir
-              onInput: (e) => (draft.names[i] = e.target.value),
-            }),
             h(
-              'select',
-              {
+              'div',
+              { class: 'seat__name' },
+              avatarFor(i) && h('img', { class: 'seat__avatar', src: avatarFor(i), alt: '', width: '36', height: '36' }),
+              h('input', {
                 class: 'input',
-                'aria-label': t('setup.playerKind', { n: i + 1 }),
-                onChange: (e) => update((d) => (d.kinds[i] = e.target.value)),
-              },
-              [HUMAN, ...Object.keys(PERSONALITIES)].map((kind) =>
-                h('option', { value: kind, selected: draft.kinds[i] === kind }, t(kind === HUMAN ? 'setup.human' : `bot.${kind}`)),
-              ),
+                type: 'text',
+                maxlength: '16',
+                value: name,
+                placeholder: defaultName(draft.kinds[i], i),
+                'aria-label': t('setup.playerName', { n: i + 1 }),
+                // Sin volver a dibujar, para no perder el foco al escribir
+                onInput: (e) => (draft.names[i] = e.target.value),
+              }),
             ),
+            kindPicker(draft.kinds[i], i, (kind) => update((d) => (d.kinds[i] = kind))),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Quién juega el asiento: un menú propio en vez del <select> del sistema, que no se deja
+  // pintar. Cada opción dice en pocas palabras cómo juega.
+  function kindPicker(current, i, onPick) {
+    const label = (kind) => t(kind === HUMAN ? 'setup.human' : `bot.${kind}`);
+    return h(
+      'details',
+      {
+        class: `kind${current === HUMAN ? '' : ' is-bot'}`,
+        // Uno abierto a la vez
+        onToggle: (e) => e.target.open && document.querySelectorAll('.kind[open]').forEach((d) => d !== e.target && (d.open = false)),
+        onKeydown: (e) => {
+          if (e.key !== 'Escape') return;
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector('summary').focus();
+        },
+      },
+      h('summary', { class: 'kind__current', 'aria-label': t('setup.playerKind', { n: i + 1 }) }, label(current)),
+      h(
+        'div',
+        { class: 'kind__menu' },
+        [HUMAN, ...Object.keys(PERSONALITIES)].map((kind) =>
+          h(
+            'button',
+            { class: `kind__option${kind === current ? ' is-selected' : ''}`, type: 'button', 'aria-pressed': String(kind === current), onClick: () => onPick(kind) },
+            h('strong', {}, label(kind)),
+            h('small', {}, t(kind === HUMAN ? 'setup.human.hint' : `bot.${kind}.hint`)),
           ),
         ),
       ),
@@ -335,4 +363,11 @@ export function stepper({ value, min, max, step = 1, onChange }) {
     h('output', { class: 'stepper__value', 'aria-live': 'polite' }, String(value)),
     h('button', { class: 'btn btn--icon btn--accent', disabled: value >= max, 'aria-label': t('setup.increase'), onClick: () => onChange(clamp(value + step)) }, '+'),
   );
+}
+
+// Un toque fuera del menú de quién juega lo cierra
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    document.querySelectorAll('.kind[open]').forEach((d) => !d.contains(e.target) && (d.open = false));
+  });
 }

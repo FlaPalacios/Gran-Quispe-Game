@@ -1,33 +1,25 @@
-"""Saca el logo del fondo negro con un contorno sólido, sin transparencias por dentro.
+"""Prepara el logo, el ícono de la pestaña y la imagen para compartir el enlace.
 
-La versión anterior ponía la transparencia según el brillo de cada píxel: el cuero oscuro del
-cubilete y el contorno negro quedaban medio transparentes y sobre el fondo del menú se veía
-"lavado". Aquí: lo que brilla más que el halo es dibujo; se ensancha lo justo para tomar el
-contorno negro, se rellenan los huecos encerrados (la boca del cubilete, los puntos de los
-dados) y todo eso queda opaco. El halo del original se descarta.
+El logo (2026-12-01, con los dados corregidos: el de la derecha ya no muestra un 2 en sus
+tres caras) viene con transparencia, pero opaco al 99 % (alfa 253): se redondea a opaco para
+que no se vea lavado sobre el fondo del menú, y se descartan los restos casi invisibles que
+estiran el recorte. El logo anterior quedó en recursos-fv/papelera/logo-viejo/.
 
 Se corre desde la raíz del proyecto:  python recursos-fv/scripts/recortar-logo.py
 """
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 import numpy as np
 
 SOURCE = 'recursos-fv/graficos/Gran_Quispe_logo.png'
 TARGET = 'src/assets/images/shared/logo.webp'
 WIDTH = 1100
-SUBJECT_MIN = 40   # el halo no pasa de ~25 en el canal más brillante; el dibujo, sí
-OUTLINE_PX = 13    # cuánto se ensancha para tomar el contorno negro (mide ~18 px)
 
-art = Image.open(SOURCE).convert('RGB')
-bright = np.asarray(art).max(axis=2) > SUBJECT_MIN
-mask = Image.fromarray((bright * 255).astype('uint8')).filter(ImageFilter.MaxFilter(OUTLINE_PX * 2 + 1))
-# Fondo = lo oscuro conectado con el borde; lo demás (huecos incluidos) es dibujo
-ImageDraw.floodfill(mask, (0, 0), 128)
-alpha = Image.fromarray(np.where(np.asarray(mask) == 128, 0, 255).astype('uint8'))
-alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
-
-logo = art.copy()
-logo.putalpha(alpha)
-logo = logo.crop(alpha.getbbox())
+art = np.asarray(Image.open(SOURCE).convert('RGBA')).copy()
+alpha = art[..., 3]
+alpha[alpha >= 240] = 255
+alpha[alpha < 12] = 0
+logo = Image.fromarray(art, 'RGBA')
+logo = logo.crop(logo.getchannel('A').getbbox())
 logo = logo.resize((WIDTH, round(logo.height * WIDTH / logo.width)), Image.LANCZOS)
 logo.save(TARGET, 'WEBP', quality=90)
 print(TARGET, logo.size)
@@ -35,7 +27,10 @@ print(TARGET, logo.size)
 # Ícono: solo el cubilete con los dados (la parte de arriba del logo), cuadrado.
 # icono.png con transparencia para la pestaña; icono-apple.png sobre fondo oscuro para la
 # pantalla de inicio del iPhone, que no admite transparencia.
-top = logo.crop((0, 0, logo.width, round(logo.height * 0.525)))
+# Los dados bajan hasta la altura de "GRAN": se corta debajo de ellos y se borra lo que asoma
+# del título a su izquierda (fracciones medidas sobre este logo)
+top = logo.crop((0, 0, logo.width, round(logo.height * 0.554)))
+top.paste((0, 0, 0, 0), (0, round(logo.height * 0.504), round(logo.width * 0.75), top.height))
 top = top.crop(top.getchannel('A').getbbox())
 side = round(max(top.size) * 1.06)
 square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
